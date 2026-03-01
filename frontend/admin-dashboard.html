@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | ModernBank</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</head>
+
+<body class="dashboard-layout">
+    <script>
+        // Enforce Admin Login validation
+        Auth.requireAdmin();
+    </script>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="#" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" class="text-warning">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                Admin<span class="text-warning">Portal</span>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="sidebar-link active" onclick="switchTab('accounts')" id="tab-accounts">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="M7 15h0M2 9.5h20"></path>
+                </svg>
+                All Accounts
+            </a>
+            <a href="#" class="sidebar-link" onclick="switchTab('customers')" id="tab-customers">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                All Customers
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button id="btn-logout" class="btn btn-outline btn-block text-left"
+                style="color: white; border-color: rgba(255,255,255,0.2)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                Admin Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div class="flex items-center gap-4">
+                <button id="mobile-menu-btn" class="btn btn-secondary mobile-menu-btn"
+                    style="display: none; padding: 0.5rem">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <h2 class="text-xl" style="margin: 0">System Management</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="badge badge-warning">Elevated Privileges</div>
+                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold"
+                    style="border-radius: 50%; width: 40px; height: 40px; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; border: 2px solid var(--warning);">
+                    A
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Accounts View -->
+            <div id="view-accounts" class="card">
+                <div class="card-header flex justify-between items-center">
+                    <h3 class="card-title m-0">All System Accounts</h3>
+                    <button class="btn btn-sm btn-secondary" onclick="loadAdminAccounts()">Refresh Data</button>
+                </div>
+
+                <div class="table-responsive" style="border-top: none;">
+                    <table class="table" id="all-accounts-table" style="table-layout: fixed; width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Acc #</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                                <th class="text-right">Manage Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-accounts-tbody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Loading accounts...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customers View -->
+            <div id="view-customers" class="card" style="display: none;">
+                <div class="card-header flex justify-between items-center">
+                    <h3 class="card-title m-0">All Registered Customers</h3>
+                    <button class="btn btn-sm btn-secondary" onclick="loadAdminCustomers()">Refresh Data</button>
+                </div>
+
+                <div class="table-responsive" style="border-top: none;">
+                    <table class="table" id="all-customers-table" style="table-layout: fixed; width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Cust ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-customers-tbody">
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">Loading customers...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAdminAccounts(); // Load default view
+        });
+
+        function switchTab(tabName) {
+            // Update UI tabs
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            // Toggle Views
+            document.getElementById('view-accounts').style.display = 'none';
+            document.getElementById('view-customers').style.display = 'none';
+
+            document.getElementById(`view-${tabName}`).style.display = 'block';
+
+            // Load relevant data
+            if (tabName === 'accounts') loadAdminAccounts();
+            else if (tabName === 'customers') loadAdminCustomers();
+        }
+
+        async function loadAdminAccounts() {
+            const tbody = document.getElementById('all-accounts-tbody');
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Loading accounts...</td></tr>';
+
+            const accounts = await AdminAPI.getAllAccounts();
+
+            tbody.innerHTML = '';
+            if (accounts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No accounts exist in the system.</td></tr>';
+                return;
+            }
+
+            accounts.forEach(acc => {
+                // Determine Badge Class
+                let badgeClass = 'badge-primary';
+                if (acc.status && acc.status.toLowerCase() === 'active') badgeClass = 'badge-success';
+                else if (acc.status && acc.status.toLowerCase() === 'inactive') badgeClass = 'badge-warning';
+                else if (acc.status && acc.status.toLowerCase() === 'blocked') badgeClass = 'badge-danger';
+
+                const tr = document.createElement('tr');
+
+                tr.innerHTML = `
+                    <td class="font-semibold text-primary">ACC-${acc.accountNo}</td>
+                    <td class="font-bold">$${acc.balance ? acc.balance.toFixed(2) : '0.00'}</td>
+                    <td><span class="badge ${badgeClass}">${acc.status || 'ACTIVE'}</span></td>
+                    <td style="text-align: right; display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        ${acc.status && acc.status.toLowerCase() !== 'active'
+                        ? `<button class="btn btn-sm btn-success" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="adminAction('unblock', ${acc.accountNo})">Unblock</button>`
+                        : ''}
+                        ${acc.status && acc.status.toLowerCase() !== 'blocked'
+                        ? `<button class="btn btn-sm btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="adminAction('block', ${acc.accountNo})">Block</button>`
+                        : ''}
+                        ${acc.status && acc.status.toLowerCase() !== 'inactive'
+                        ? `<button class="btn btn-sm btn-warning" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; background: var(--warning); color: white; border: none;" onclick="adminAction('inactive', ${acc.accountNo})">Set Inactive</button>`
+                        : ''}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function loadAdminCustomers() {
+            const tbody = document.getElementById('all-customers-tbody');
+            tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">Loading customers...</td></tr>';
+
+            const customers = await AdminAPI.getAllCustomers();
+
+            tbody.innerHTML = '';
+            if (customers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No customers registered yet.</td></tr>';
+                return;
+            }
+
+            customers.forEach(cust => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="font-semibold text-primary">CUST-${cust.id}</td>
+                    <td class="font-bold">${cust.name}</td>
+                    <td>${cust.email}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function adminAction(action, accountNo) {
+            let success = false;
+
+            if (action === 'block') {
+                if (confirm(`Are you sure you want to BLOCK account ${accountNo}?`)) {
+                    success = await AdminAPI.blockAccount(accountNo);
+                }
+            } else if (action === 'unblock') {
+                if (confirm(`Are you sure you want to UNBLOCK account ${accountNo}?`)) {
+                    success = await AdminAPI.unblockAccount(accountNo);
+                }
+            } else if (action === 'inactive') {
+                if (confirm(`Are you sure you want to set account ${accountNo} to INACTIVE?`)) {
+                    success = await AdminAPI.setAccountInactive(accountNo);
+                }
+            }
+
+            if (success) loadAdminAccounts(); // Refresh table
+        }
+    </script>
+</body>
+
+</html>

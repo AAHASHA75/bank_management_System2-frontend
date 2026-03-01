@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | ModernBank</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/customer.js"></script>
+</head>
+
+<body class="dashboard-layout">
+    <script>
+        // Enforce Login validation immediately
+        Auth.requireCustomer();
+    </script>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="#" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" class="text-accent">
+                    <path d="M3 21h18" />
+                    <path d="M3 10h18" />
+                    <path d="M5 6l7-3 7 3" />
+                    <path d="M4 10v11" />
+                    <path d="M20 10v11" />
+                    <path d="M8 14v3" />
+                    <path d="M12 14v3" />
+                    <path d="M16 14v3" />
+                </svg>
+                Modern<span class="text-accent">Bank</span>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="sidebar-link active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                Overview
+            </a>
+            <!-- Could add more links like Profile, Settings later -->
+        </nav>
+
+        <div class="sidebar-footer">
+            <button id="btn-logout" class="btn btn-outline btn-block text-left"
+                style="color: white; border-color: rgba(255,255,255,0.2)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div class="flex items-center gap-4">
+                <button id="mobile-menu-btn" class="btn btn-secondary mobile-menu-btn"
+                    style="display: none; padding: 0.5rem">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <h2 class="text-xl" style="margin: 0">Dashboard Overview</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-sm font-medium text-muted">Client ID: <span id="display-customer-id"
+                        class="text-primary font-bold"></span></div>
+                <div class="w-10 h-10 rounded-full bg-accent flex items-center justify-center text-white font-bold"
+                    style="border-radius: 50%; width: 40px; height: 40px; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center;">
+                    C
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Stats Row -->
+            <div class="flex gap-6 mb-8 flex-wrap">
+                <div class="card" style="flex: 1; min-width: 250px;">
+                    <div class="text-muted text-sm font-semibold mb-2 text-uppercase">Total Accounts</div>
+                    <div class="text-3xl font-bold text-primary" id="total-accounts-count">0</div>
+                </div>
+                <!-- Dynamic aggregate values could go here -->
+            </div>
+
+            <!-- Accounts Table Card -->
+            <div class="card">
+                <div class="card-header flex justify-between items-center" style="margin-bottom: 0;">
+                    <h3 class="card-title" style="margin: 0;">Your Accounts</h3>
+                    <button id="btn-create-account" class="btn btn-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            style="margin-right: 0.5rem;">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        New Account
+                    </button>
+                </div>
+
+                <div class="table-responsive"
+                    style="border-top: none; border-radius: 0 0 var(--radius-md) var(--radius-md);">
+                    <table class="table" id="accounts-table" style="table-layout: fixed; width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Account No.</th>
+                                <th>Status</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accounts-tbody">
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">Loading accounts...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Transactions Section (Hidden until requested) -->
+            <div id="transactions-section" class="card mt-8" style="display: none;">
+                <div class="card-header flex justify-between items-center">
+                    <h3 class="card-title m-0">Transaction History</h3>
+                    <div class="text-sm font-semibold text-accent" id="tx-account-display"></div>
+                </div>
+                <div class="table-responsive" style="border-top: none;">
+                    <table class="table" id="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>Tx ID</th>
+                                <th>Date & Time</th>
+                                <th>Type</th>
+                                <th class="text-right">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: Transaction (Deposit/Withdraw) -->
+    <div class="modal-overlay" id="tx-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="tx-modal-title">Perform Transaction</h3>
+                <button class="modal-close" onclick="closeModal('tx-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="tx-form">
+                    <input type="hidden" id="tx-account-no">
+                    <input type="hidden" id="tx-type">
+                    <div class="form-group mb-6">
+                        <label class="form-label">Amount ($)</label>
+                        <input type="number" step="0.01" min="1" id="tx-amount" class="form-control"
+                            placeholder="100.00" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('tx-modal')">Cancel</button>
+                <button class="btn btn-primary" id="btn-tx-submit">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Balance -->
+    <div class="modal-overlay" id="balance-modal">
+        <div class="modal" style="max-width: 400px; text-align: center;">
+            <div class="modal-header" style="justify-content: flex-end; padding-bottom: 0; border: none;">
+                <button class="modal-close" onclick="closeModal('balance-modal')">&times;</button>
+            </div>
+            <div class="modal-body" style="padding-top: 0">
+                <div class="text-muted mb-2 text-sm font-semibold">Current Balance</div>
+                <div class="text-4xl font-bold text-primary mb-2" id="display-balance">$0.00</div>
+                <div class="badge badge-primary" id="display-balance-acc"></div>
+            </div>
+            <div class="modal-footer" style="justify-content: center;">
+                <button class="btn btn-outline" onclick="closeModal('balance-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inline Logic connecting UI to API -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const customerId = localStorage.getItem('customerId');
+            document.getElementById('display-customer-id').textContent = customerId;
+
+            loadAccounts();
+
+            document.getElementById('btn-create-account').addEventListener('click', async () => {
+                if (confirm("Are you sure you want to open a new account?")) {
+                    const success = await CustomerAPI.createAccount();
+                    if (success) loadAccounts();
+                }
+            });
+
+            // Action: submit transaction
+            document.getElementById('btn-tx-submit').addEventListener('click', async () => {
+                const type = document.getElementById('tx-type').value;
+                const accNo = document.getElementById('tx-account-no').value;
+                const amount = document.getElementById('tx-amount').value;
+
+                let success = false;
+                if (type === 'deposit') {
+                    success = await CustomerAPI.deposit(accNo, amount);
+                } else if (type === 'withdraw') {
+                    success = await CustomerAPI.withdraw(accNo, amount);
+                }
+
+                if (success) {
+                    closeModal('tx-modal');
+                    loadAccounts(); // refresh balance
+                }
+            });
+        });
+
+        async function loadAccounts() {
+            const accounts = await CustomerAPI.getAccounts();
+            document.getElementById('total-accounts-count').textContent = accounts.length;
+
+            const tbody = document.getElementById('accounts-tbody');
+            tbody.innerHTML = '';
+
+            if (accounts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No accounts found. Create one to start.</td></tr>';
+                return;
+            }
+
+            accounts.forEach(acc => {
+                // Determine Badge Class
+                let badgeClass = 'badge-primary';
+                if (acc.status && acc.status.toLowerCase() === 'active') badgeClass = 'badge-success';
+                else if (acc.status && acc.status.toLowerCase() === 'inactive') badgeClass = 'badge-warning';
+                else if (acc.status && acc.status.toLowerCase() === 'blocked') badgeClass = 'badge-danger';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="font-semibold">ACC-${acc.accountNo}</td>
+                    <td><span class="badge ${badgeClass}">${acc.status || 'ACTIVE'}</span></td>
+                    <td style="text-align: right;">
+                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end; align-items: center; flex-wrap: wrap;">
+                            <button class="btn btn-sm btn-outline" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="openBalanceModal(${acc.accountNo})">Balance</button>
+                            <button class="btn btn-sm btn-success" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="openTxModal(${acc.accountNo}, 'deposit')">Deposit</button>
+                            <button class="btn btn-sm btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="openTxModal(${acc.accountNo}, 'withdraw')">Withdraw</button>
+                            <button class="btn btn-sm btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="loadTransactions(${acc.accountNo})">History</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function loadTransactions(accountNo) {
+            const section = document.getElementById('transactions-section');
+            const tbody = document.getElementById('transactions-tbody');
+
+            section.style.display = 'block';
+            document.getElementById('tx-account-display').textContent = `Account: ACC-${accountNo}`;
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center">Loading transactions...</td></tr>';
+
+            const txs = await CustomerAPI.getTransactions(accountNo);
+
+            tbody.innerHTML = '';
+            if (txs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No transactions found for this account.</td></tr>';
+                return;
+            }
+
+            txs.forEach(tx => {
+                const tr = document.createElement('tr');
+                // Backend model uses "transtype", "amount" and "dateTime". 
+                // Colorize amount based on Type (DEPOSIT/WITHDRAW)
+                const txTypeStr = (tx.transtype || tx.transactionType || tx.type || '').toUpperCase();
+                const isDeposit = txTypeStr.includes('DEPOSIT');
+                const amtColor = isDeposit ? 'var(--success)' : 'var(--danger)';
+                const sign = isDeposit ? '+' : '-';
+
+                // Format Date
+                let formattedDate = 'N/A';
+                if (tx.dateTime) {
+                    const d = new Date(tx.dateTime);
+                    // Output format like '10/24/2023, 2:30:00 PM'
+                    formattedDate = d.toLocaleString(undefined, {
+                        year: 'numeric', month: 'short', day: 'numeric',
+                        hour: '2-digit', minute: '2-digit'
+                    });
+                }
+
+                tr.innerHTML = `
+                    <td class="text-muted font-semibold">#${tx.transactionid || tx.id || tx.transactionId || Math.floor(Math.random() * 10000)}</td>
+                    <td class="text-sm">${formattedDate}</td>
+                    <td><span class="badge ${isDeposit ? 'badge-success' : 'badge-danger'}">${txTypeStr || 'N/A'}</span></td>
+                    <td class="font-bold text-right" style="color: ${amtColor}">${sign}$${tx.amount ? tx.amount.toFixed(2) : '0.00'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // scroll to section
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function openBalanceModal(accountNo) {
+            const bal = await CustomerAPI.checkBalance(accountNo);
+            if (bal !== null) {
+                document.getElementById('display-balance').textContent = `$${bal.toFixed(2)}`;
+                document.getElementById('display-balance-acc').textContent = `ACC-${accountNo}`;
+
+                document.getElementById('balance-modal').classList.add('active');
+            }
+        }
+
+        function openTxModal(accountNo, type) {
+            document.getElementById('tx-account-no').value = accountNo;
+            document.getElementById('tx-type').value = type;
+            document.getElementById('tx-amount').value = '';
+
+            const title = type === 'deposit' ? 'Deposit Funds' : 'Withdraw Funds';
+            document.getElementById('tx-modal-title').textContent = `${title} (ACC-${accountNo})`;
+
+            document.getElementById('tx-modal').classList.add('active');
+            setTimeout(() => document.getElementById('tx-amount').focus(), 100);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+    </script>
+</body>
+
+</html>
